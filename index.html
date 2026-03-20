@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerador de Propostas - Emepos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="nav-sidebar no-print">
+      <div class="brand-sidebar">
+        <h2>EMEPOS</h2>
+      </div>
+      <nav class="nav-links">
+        <button type="button" id="nav-clients" class="nav-tab is-active">
+          <i data-lucide="users"></i>
+          <span>Clientes</span>
+        </button>
+        <button type="button" id="nav-proposals" class="nav-tab">
+          <i data-lucide="file-text"></i>
+          <span>Propostas</span>
+        </button>
+      </nav>
+    </aside>
+
+    <main class="workspace-shell">
+      <section id="view-clients" class="page-view is-active">
+        <header class="page-header no-print">
+          <p class="page-kicker">Clientes</p>
+          <h1>Cadastro e seleção de clientes</h1>
+          <p>Cadastre, altere ou selecione um cliente. Ao selecionar, você é levado para o banco de propostas desse cliente.</p>
+        </header>
+
+        <div class="page-grid clients-grid">
+          <section class="panel no-print">
+            <div class="section-header-inline">
+              <h2>Clientes Cadastrados</h2>
+              <span id="selected-client-badge" class="section-badge">Nenhum cliente selecionado</span>
+            </div>
+            <p class="section-helper">Clique em editar para alterar o cadastro ou em usar em propostas para abrir o banco daquele cliente.</p>
+            <div id="client-library" class="library-list"></div>
+          </section>
+
+          <section class="panel no-print">
+            <div class="section-header-inline">
+              <h2 id="client-form-title">Novo Cliente</h2>
+              <span id="client-status" class="section-badge">Pronto para salvar</span>
+            </div>
+
+            <div class="button-group">
+              <button type="button" id="btn-new-client" class="btn btn-outline">Novo cliente</button>
+              <button type="button" id="btn-save-client" class="btn btn-secondary">Salvar cliente</button>
+              <button type="button" id="btn-delete-client" class="btn btn-danger">Excluir cliente</button>
+              <button type="button" id="btn-go-proposals" class="btn btn-primary">Usar em propostas</button>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="f-client-company">Empresa / cliente</label>
+                <input type="text" id="f-client-company" placeholder="Nome da empresa">
+              </div>
+              <div class="form-group">
+                <label for="f-client-name">Responsável</label>
+                <input type="text" id="f-client-name" placeholder="Nome da pessoa responsável">
+              </div>
+              <div class="form-group">
+                <label for="f-client-email">E-mail</label>
+                <input type="email" id="f-client-email" placeholder="contato@cliente.com">
+              </div>
+              <div class="form-group">
+                <label for="f-client-phone">Telefone</label>
+                <input type="text" id="f-client-phone" placeholder="(11) 99999-9999">
+              </div>
+              <div class="form-group form-group-full">
+                <label for="f-client-notes">Observações internas</label>
+                <textarea id="f-client-notes" rows="5" placeholder="Preferências, contexto comercial ou observações internas"></textarea>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="view-proposals" class="page-view">
+        <header class="page-header no-print">
+          <p class="page-kicker">Propostas</p>
+          <h1>Banco de propostas do cliente</h1>
+          <p>As propostas abaixo pertencem somente ao cliente selecionado. Você pode abrir uma proposta existente ou criar uma nova.</p>
+        </header>
+
+        <div class="page-grid proposals-grid">
+          <section class="panel no-print">
+            <div class="section-header-inline">
+              <h2>Cliente Selecionado</h2>
+              <span id="proposal-status" class="section-badge">Nova proposta</span>
+            </div>
+
+            <div id="proposal-client-summary" class="summary-card">
+              <div id="proposal-client-empty" class="empty-state">
+                Volte para Clientes e escolha quem será atendido antes de trabalhar na proposta.
+              </div>
+
+              <div id="proposal-client-details" class="summary-content is-hidden">
+                <h3 id="selected-client-name">Cliente</h3>
+                <p id="selected-client-contact">Responsável</p>
+                <p id="selected-client-email">E-mail</p>
+                <p id="selected-client-phone">Telefone</p>
+                <p id="selected-client-notes">Observações</p>
+              </div>
+            </div>
+
+            <div class="button-group">
+              <button type="button" id="btn-change-client" class="btn btn-outline">Trocar cliente</button>
+              <button type="button" id="btn-new-proposal" class="btn btn-outline">Nova proposta</button>
+              <button type="button" id="btn-save-proposal" class="btn btn-secondary">Salvar proposta</button>
+              <button type="button" id="btn-generate-id" class="btn btn-secondary">Gerar ID</button>
+              <button type="button" id="btn-print" class="btn btn-primary">Exportar PDF</button>
+            </div>
+
+            <div class="section-header-inline compact-header">
+              <h2>Propostas do Cliente</h2>
+              <span id="proposal-count" class="section-badge">0 propostas</span>
+            </div>
+            <div id="proposal-library" class="library-list"></div>
+          </section>
+
+          <section class="panel no-print">
+            <div id="proposal-guard" class="empty-state">
+              Selecione um cliente para liberar o editor da proposta.
+            </div>
+
+            <div id="proposal-editor" class="editor-stack is-locked">
+              <div class="form-section">
+                <h2>Informações Gerais</h2>
+                <div class="form-group">
+                  <label for="f-client-display">Cliente vinculado</label>
+                  <input type="text" id="f-client-display" readonly>
+                </div>
+                <div class="form-group">
+                  <label for="f-project">Projeto</label>
+                  <input type="text" id="f-project" value="Consolidação e Finalização da Série">
+                </div>
+                <div class="form-group">
+                  <label for="f-date">Data e Local</label>
+                  <input type="text" id="f-date" value="São Paulo, 19 de Março de 2026">
+                </div>
+                <div class="form-group">
+                  <label for="f-id">ID da Proposta</label>
+                  <input type="text" id="f-id" placeholder="Ex: PRO-20260319-XYZ" readonly>
+                </div>
+              </div>
+
+              <div class="form-section">
+                <h2>1 a 4: Escopo e Detalhes</h2>
+                <div class="form-group">
+                  <label for="f-objective">1. Objetivo do Projeto</label>
+                  <textarea id="f-objective" rows="4">Prestação de serviços de pós-produção audiovisual, consistindo na consolidação de 04 vídeos previamente editados em um único vídeo final com aproximadamente 03 minutos de duração, com base em proposta de roteiro.</textarea>
+                </div>
+                <div class="form-group">
+                  <label for="f-technical-scope">2. Escopo Técnico</label>
+                  <textarea id="f-technical-scope" rows="12">2.1 Ingest & Organização
+• Importação de 04 vídeos previamente editados
+• Organização em timeline única
+
+2.2 Assembly & Editorial Refinement
+• Montagem dos vídeos em sequência conforme roteiro do cliente
+• Ajustes de cortes e ritmo (fine cut)
+• Padronização básica de transições
+
+2.3 Ajustes Técnicos
+• Nivelamento básico de áudio (audio leveling)
+• Ajustes básicos de imagem (exposure / color balance) para uniformização
+
+2.4 Finalização (Finishing & Export)
+• Preparação de master final
+• Exportação conforme especificação acordada</textarea>
+                </div>
+                <div class="form-group">
+                  <label for="f-specs">3. Especificações de Entrega</label>
+                  <textarea id="f-specs" rows="6">• Container: MP4 ou MOV
+• Codec: H.264 ou ProRes (a definir)
+• Resolução: Mantida conforme material original
+• Frame Rate: Preservado
+• Áudio: 48kHz
+• Entrega: inclui 01 master final e, se necessário, versão compilada (review file).</textarea>
+                </div>
+                <div class="form-group">
+                  <label for="f-input-req">4. Material de Entrada</label>
+                  <textarea id="f-input-req" rows="4">Responsabilidade do cliente:
+• Envio dos 04 vídeos finais
+• Envio da proposta de roteiro (estrutura narrativa desejada)
+• Eventuais referências de edição</textarea>
+                </div>
+              </div>
+
+              <div class="form-section">
+                <h2>5. Custos / Orçamento</h2>
+                <div id="cost-items-container"></div>
+                <button type="button" id="btn-add-item" class="btn btn-outline">Adicionar Linha +</button>
+              </div>
+
+              <div class="form-section">
+                <h2>6 a 8: Condições e Prazos</h2>
+                <div class="form-group">
+                  <label for="f-operational">6. Condições Operacionais</label>
+                  <textarea id="f-operational" rows="8">Revisões:
+• 01 rodada de ajustes incluída
+• Revisões adicionais serão orçadas separadamente
+
+Escopo:
+• Esta proposta considera material já editado
+• Alterações estruturais relevantes serão tratadas como mudança de escopo, podendo impactar prazo e custo
+• O projeto será desenvolvido com base no roteiro fornecido pelo cliente.</textarea>
+                </div>
+                <div class="form-group">
+                  <label for="f-timeline">7. Prazo de Entrega</label>
+                  <textarea id="f-timeline" rows="2">• Prazo será definido após recebimento completo do material e roteiro
+• Dependente de validação do cliente</textarea>
+                </div>
+                <div class="form-group">
+                  <label for="f-payment">8. Condições de Pagamento</label>
+                  <textarea id="f-payment" rows="2">• Valor total: [Calculado Automaticamente]
+• Condições: a definir</textarea>
+                </div>
+              </div>
+
+              <div class="form-section">
+                <h2>9 a 10: Encerramento</h2>
+                <div class="form-group">
+                  <label for="f-formalization">9. Formalização</label>
+                  <textarea id="f-formalization" rows="2">A aprovação desta proposta deverá ser realizada por e-mail, autorizando o início dos trabalhos.</textarea>
+                </div>
+                <div class="form-group">
+                  <label for="f-observations">10. Observações Gerais</label>
+                  <textarea id="f-observations" rows="3">• Não inclui motion graphics avançado, trilha sonora licenciada ou sound design complexo
+• Eventuais demandas adicionais serão orçadas separadamente</textarea>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="preview-stage">
+            <div class="document-page" id="document-page">
+              <header class="doc-header">
+                <div class="doc-header-left">
+                  <p id="p-date" class="doc-date">São Paulo, 19 de Março de 2026</p>
+                  <p class="doc-id">Ref: <span id="p-id">Não gerado</span></p>
+                </div>
+                <div class="doc-logo">
+                  <h2 class="brand-text">EMEPOS</h2>
+                </div>
+              </header>
+
+              <section class="doc-meta">
+                <p><strong>Cliente:</strong> <span id="p-client">...</span></p>
+                <p><strong>Responsável:</strong> <span id="p-client-contact">...</span></p>
+                <p><strong>E-mail:</strong> <span id="p-client-email">...</span></p>
+                <p><strong>Telefone:</strong> <span id="p-client-phone">...</span></p>
+                <p><strong>Projeto:</strong> <span id="p-project">...</span></p>
+              </section>
+
+              <section class="doc-section">
+                <h3>1. OBJETIVO DO PROJETO (PROJECT SCOPE)</h3>
+                <p id="p-objective">...</p>
+              </section>
+
+              <section class="doc-section">
+                <h3>2. ESCOPO TÉCNICO (TECHNICAL SCOPE)</h3>
+                <div id="p-technical-scope" class="preserve-whitespace">...</div>
+              </section>
+
+              <section class="doc-section">
+                <h3>3. ESPECIFICAÇÃO DE ENTREGA (DELIVERY SPEC)</h3>
+                <div id="p-specs" class="preserve-whitespace">...</div>
+              </section>
+
+              <section class="doc-section">
+                <h3>4. MATERIAL DE ENTRADA (INPUT REQUIREMENTS)</h3>
+                <div id="p-input-req" class="preserve-whitespace">...</div>
+              </section>
+
+              <section class="doc-section">
+                <h3>5. PLANILHA DE CUSTOS (COST BREAKDOWN)</h3>
+                <table class="doc-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 60%">Descrição</th>
+                      <th style="width: 15%; text-align: center;">QTD</th>
+                      <th style="width: 25%; text-align: right;">Valor (R$)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="p-cost-items"></tbody>
+                  <tfoot>
+                    <tr>
+                      <td colspan="2"><strong>TOTAL GERAL</strong></td>
+                      <td style="text-align: right;" id="p-total"><strong>R$ 0,00</strong></td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </section>
+
+              <section class="doc-section">
+                <h3>6. CONDIÇÕES OPERACIONAIS</h3>
+                <div id="p-operational" class="preserve-whitespace">...</div>
+              </section>
+
+              <section class="doc-section">
+                <h3>7. PRAZO DE ENTREGA (DELIVERY TIMELINE)</h3>
+                <div id="p-timeline" class="preserve-whitespace">...</div>
+              </section>
+
+              <section class="doc-section">
+                <h3>8. CONDIÇÕES DE PAGAMENTO</h3>
+                <div id="p-payment" class="preserve-whitespace">...</div>
+              </section>
+
+              <section class="doc-section">
+                <h3>9. FORMALIZAÇÃO</h3>
+                <p id="p-formalization" class="preserve-whitespace">...</p>
+              </section>
+
+              <section class="doc-section">
+                <h3>10. OBSERVAÇÕES GERAIS</h3>
+                <p id="p-observations" class="preserve-whitespace">...</p>
+              </section>
+
+              <footer class="doc-footer">
+                <div class="signature">
+                  <p><strong>Emerson Moreira</strong></p>
+                  <p>Post Production Supervisor</p>
+                  <p>Emepos - www.emepos.com</p>
+                </div>
+              </footer>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>
